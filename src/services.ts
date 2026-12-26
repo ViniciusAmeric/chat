@@ -10,6 +10,7 @@ import {
   WHISPER_MODEL,
 } from "./speechToText";
 import { readTweet } from "./tweets";
+import { readGithub } from "./github";
 import { readRecords } from "./records";
 // The services the typed routes (src/api.ts) get, built per request from the Worker's bindings for the signed-in
 // person. This is the one place that knows both Env and ApiServices; the routes and their browser-facing types don't.
@@ -886,6 +887,18 @@ export function services(
         track(env, "tweet_preview", {
           user: email,
           dims: { ok: !!out, media: out?.media[0]?.kind ?? "none" },
+        }),
+      );
+      return out;
+    },
+    github: async (href) => {
+      if (!(await env.AGENT_LIMIT.limit({ key: `github:${email}` })).success)
+        return false;
+      const out = await readGithub(href);
+      ctx.waitUntil(
+        track(env, "github_preview", {
+          user: email,
+          dims: { ok: !!out, kind: out?.kind ?? "none" },
         }),
       );
       return out;

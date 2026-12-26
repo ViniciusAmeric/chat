@@ -65,6 +65,8 @@
   import Attachments from "./Attachments.svelte";
   import TweetCard from "../link-preview/TweetCard.svelte";
   import { tweetIds } from "../link-preview/tweets";
+  import GithubCard from "../link-preview/GithubCard.svelte";
+  import { githubRefs } from "../link-preview/github";
   import ThreadCards from "../room-sidebar/ThreadCards.svelte";
   import { startedThread } from "./threadUndo";
   import { classify } from "../optimistic";
@@ -840,6 +842,9 @@
           />
           {#if m.text && !editing}{#each tweetIds(m.text) as id (id)}<TweetCard
                 {id}
+                {vb}
+              />{/each}{#each githubRefs(m.text) as item (item.href)}<GithubCard
+                href={item.href}
                 {vb}
               />{/each}{/if}
           {#if m.card || m.choices || m.poll}<DeferredInteractiveBody

@@ -321,6 +321,31 @@ export const TweetResult = z.object({
   media: z.array(TweetMedia),
 });
 export type TweetResult = z.infer<typeof TweetResult>;
+/** A public GitHub repo, pull request, issue or commit (GET /api/github, src/github.ts) for the card under a
+ *  message that links to it. The avatar URL is on avatars.githubusercontent.com only. */
+export const GithubResult = z.object({
+  kind: z.enum(["repo", "pull", "issues", "commit"]),
+  href: z.string(),
+  title: z.string(),
+  description: z.string(),
+  owner: z.string(),
+  repo: z.string(),
+  author: z.string(),
+  avatar: z.string(),
+  state: z.optional(z.enum(["open", "closed", "merged", "draft"])),
+  number: z.optional(z.number()),
+  sha: z.optional(z.string()),
+  additions: z.optional(z.number()),
+  deletions: z.optional(z.number()),
+  changedFiles: z.optional(z.number()),
+  comments: z.optional(z.number()),
+  commits: z.optional(z.number()),
+  stars: z.optional(z.number()),
+  language: z.optional(z.string()),
+  head: z.optional(z.string()),
+  base: z.optional(z.string()),
+});
+export type GithubResult = z.infer<typeof GithubResult>;
 /** Query values remain permissive strings; the existing handler trims/slices q. */
 export const SearchQuery = z.object({ q: z.optional(z.string()) });
 export type SearchQuery = z.infer<typeof SearchQuery>;
