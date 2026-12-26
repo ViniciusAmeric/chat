@@ -9913,3 +9913,20 @@ so the bot needs no state; the first `text` goes with a new thread only.
 - Risk: low
 - Undo: Revert the commit.
 - Status: open
+
+### 2026-12-26 · cursor/github-link-card-af27 · A card with the GitHub item under a message
+
+- Agent: Grok 4.7
+- Context: A person asked to enrich the small GitHub chip that a message shows for a github.com link. The first step is public repos only, with GitHub's API.
+- Decision:
+  - The server reads the item from GitHub's public REST API (`api.github.com`) in `src/github.ts`. It needs no key. Cloudflare's cache keeps each answer for 1 hour, and the route has the per-person limit of `AGENT_LIMIT`.
+  - The card is our own (`web/features/link-preview/GithubCard.svelte`), under the message, like the card of a post on X. The chip in the text stays.
+  - The card covers a repo, a pull request, an issue and a commit. A pull request shows the author's picture, the title, the state, the lines added and removed, the files and the commits.
+  - An `/issues/N` URL that is a pull request gets the pull request card, with the line counts.
+  - A private repo, a missing item and a rate limit show no card: the link stays.
+  - The browser loads the author's picture from `avatars.githubusercontent.com` with `referrerpolicy="no-referrer"`. The server accepts only that host.
+  - At most 2 cards under one message.
+- Other options: Enrich the chip in the text (a chip in a sentence cannot hold the picture and the counts). GitHub's embed or Open Graph image (less control, and no line counts). A GitHub token (a secret that deco.chat would store; not needed for public repos).
+- Risk: medium. Unauthenticated GitHub API calls share a rate limit of 60 an hour for each IP. Cache and the per-person limit reduce the load. If GitHub refuses, the cards stop showing and the links stay as they are.
+- Undo: Revert the commit.
+- Status: open

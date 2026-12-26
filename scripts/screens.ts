@@ -4334,6 +4334,7 @@ try {
   if (flag("enter")) await enterScreens(browser, shots, room);
   if (flag("optimistic")) await optimisticScreens(browser, shots, room);
   if (flag("tweet")) await tweetScreens(browser, shots, room);
+  if (flag("github")) await githubScreens(browser, shots, room);
   if (flag("codecopy")) await codeCopyScreens(browser, shots, room);
   if (flag("tilde")) await tildeScreens(browser, shots);
   if (flag("callnotes")) await callNotesScreens(browser, shots);
@@ -16682,6 +16683,51 @@ async function tweetScreens(
   shots.push("tweet-card-390.png");
   await phone.close();
   await chrome?.close();
+}
+
+async function githubScreens(
+  browser: import("playwright").Browser,
+  shots: string[],
+  room: string,
+) {
+  // A public pull request: the card under the message must show the title, the author's picture and the line counts.
+  const pull = "https://github.com/decocms/chat/pull/1690";
+  const desk = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  await desk.goto(`${base}/b/${room}`, { waitUntil: "networkidle" });
+  const box = desk.locator("[data-composer] textarea:visible").first();
+  await box.click();
+  await desk.keyboard.type(`Olha esse PR ${pull}`);
+  await desk.keyboard.press("Enter");
+  const card = desk.locator("[data-github-card]").last();
+  await card.waitFor({ timeout: 15000 });
+  if (!(await card.locator("[data-github-additions]").count()))
+    throw new Error("github: the card has no line counts");
+  if (!(await card.locator("img").count()))
+    throw new Error("github: the card has no author picture");
+  await card.scrollIntoViewIfNeeded();
+  await desk.waitForTimeout(800);
+  await desk.screenshot({ path: join(out, "github-card-1440.png") });
+  shots.push("github-card-1440.png");
+  await desk.close();
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  await phone.goto(`${base}/b/${room}`, { waitUntil: "networkidle" });
+  const small = phone.locator("[data-github-card]").last();
+  await small.waitFor({ timeout: 15000 });
+  await small.scrollIntoViewIfNeeded();
+  await phone.waitForTimeout(800);
+  const wide = await phone.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  if (wide) throw new Error("github: the card makes the phone scroll sideways");
+  await phone.screenshot({ path: join(out, "github-card-390.png") });
+  shots.push("github-card-390.png");
+  await phone.close();
 }
 
 async function holdMusicScreens(

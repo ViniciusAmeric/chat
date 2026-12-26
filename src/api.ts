@@ -154,6 +154,7 @@ import {
   SearchQuery,
   type RoomSearchResult,
   type TweetResult,
+  type GithubResult,
   type RecordSong,
   type RecordsResult,
   RoomSearchQuery,
@@ -368,6 +369,9 @@ export interface ApiServices {
   /** One post on X for the card under a message that links to it (src/tweets.ts). Null: X has no visible post with this
    *  id. False: over the person's limit. */
   tweet(id: string): Promise<TweetResult | null | false>;
+  /** One public GitHub repo, pull request, issue or commit for the card under a message that links to it
+   *  (src/github.ts). Null: GitHub has no public item for this link. False: over the person's limit. */
+  github(href: string): Promise<GithubResult | null | false>;
   /** The songs of deco.records for the music of a call where the person is alone (src/records.ts). Empty: the site
    *  did not answer. */
   records(): Promise<RecordSong[]>;
@@ -1632,6 +1636,18 @@ export const accountApi = api
     if (!out) return c.json({ error: "not found" } satisfies ErrorBody, 404);
     c.header("cache-control", "private, max-age=3600");
     return c.json(out satisfies TweetResult, 200);
+  })
+  // The card of a public GitHub item under a message that links to it (web/features/link-preview).
+  .get("/api/github", async (c) => {
+    const href = (c.req.query("href") ?? "").trim();
+    if (!href || href.length > 300)
+      return c.json({ error: "bad request" } satisfies ErrorBody, 400);
+    const out = await c.get("svc").github(href);
+    if (out === false)
+      return c.json({ error: "rate limited" } satisfies ErrorBody, 429);
+    if (!out) return c.json({ error: "not found" } satisfies ErrorBody, 404);
+    c.header("cache-control", "private, max-age=3600");
+    return c.json(out satisfies GithubResult, 200);
   })
   // The songs that a person alone in a call hears (web/features/call/holdMusic.ts).
   .get("/api/records", async (c) => {
